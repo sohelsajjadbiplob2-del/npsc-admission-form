@@ -42,10 +42,14 @@ h3{text-align:center;text-decoration:underline;margin:20px 0 8px}
 .err{display:block;background:#fdecea;border:1px solid #e57373}
 .ok{display:block;background:#e8f5e9;border:1px solid #66bb6a}
 .small{font-size:13px;color:#444;text-align:center}
-.admit{border-top:2px dashed #999;margin-top:26px;padding-top:18px}
+.admit{display:none;position:relative;border-top:2px dashed #999;margin-top:26px;padding-top:18px}
+.admit.show{display:block}
+.stamp{position:absolute;top:78px;right:2px;z-index:5;transform:rotate(-14deg);border:4px double #1b7a43;border-radius:10px;color:#1b7a43;background:rgba(255,255,255,.28);padding:6px 14px;text-align:center;font-weight:800;letter-spacing:2px;line-height:1.25;pointer-events:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.stamp .big{font-size:26px}
+.stamp .sub2{font-size:11px;letter-spacing:1px}
 ol{line-height:1.75}
 @media(max-width:600px){.page{padding:18px 14px;margin:0}.head h1{font-size:21px}.head img{width:64px;height:64px}.photo{width:80px;height:96px}}
-@media print{body{background:#fff}.page{box-shadow:none;margin:0;max-width:none}.noprint{display:none!important}}
+@media print{body{background:#fff}.page{box-shadow:none;margin:0;max-width:none}.noprint{display:none!important}body.print-admit .page>*{display:none!important}body.print-admit .page>.admit.show{display:block!important;border-top:none;margin-top:0}}
 </style>
 </head>
 <body>
@@ -179,7 +183,8 @@ ol{line-height:1.75}
 <div class="msg" id="adminMsg"></div>
 <div id="adminList"></div>
 </details>
-<div class="admit">
+<div class="admit" id="admitCard">
+<div class="stamp"><div class="big">APPROVED</div><div class="sub2">নাজিম খান পাবলিক স্কুল এন্ড কলেজ</div><div class="sub2">ভর্তি রোল: <span id="stampRoll"></span></div></div>
 <div class="head">
 <img src="https://npsc.edu.bd/assets/images/logo/1734808656logoa.png" alt="স্কুলের লোগো">
 <div class="mid">
@@ -275,7 +280,10 @@ document.getElementById('checkBtn').addEventListener('click',function(){
     document.getElementById('admitName').value=d.studentNameBn||'';
     document.getElementById('admitClass').value=d.desiredClass||'';
     document.getElementById('admitRoll').value=bn;
+    document.getElementById('stampRoll').textContent=bn;
     if(d.photo){document.getElementById('admitPhoto').innerHTML='<img src="data:'+d.photoType+';base64,'+d.photo+'">';}
+    document.getElementById('admitCard').classList.add('show');
+    document.body.classList.add('print-admit');
     cm.className='msg ok';cm.innerHTML='<b>পেমেন্ট অনুমোদিত হয়েছে।</b> নিচে আপনার প্রবেশপত্র তৈরি — প্রিন্ট বাটনে ছাপিয়ে নিন।';
     document.querySelector('.admit').scrollIntoView({behavior:'smooth'});
   }).catch(function(e){cm.className='msg err';cm.textContent='দুঃখিত, খোঁজা যায়নি। আবার চেষ্টা করুন।';});
