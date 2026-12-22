@@ -64,6 +64,14 @@ ol{line-height:1.75}
 <div class="ribbon">ভর্তির আবেদন ফরম-২০২৭ খ্রিঃ</div>
 <div class="note">(ছাত্র/ছাত্রীর তথ্য স্মার্ট জন্ম নিবন্ধন অনুযায়ী এবং পিতা-মাতার তথ্য জাতীয় পরিচয়পত্র অনুযায়ী পূরণ করতে হবে।)</div>
 
+<details class="uploads noprint" style="background:#eef6ee">
+<summary style="cursor:pointer;font-weight:700;text-align:center">প্রবেশপত্র দেখুন (পেমেন্ট অনুমোদনের পর)</summary>
+<div class="row" style="margin-top:12px">
+<div class="f"><label>ফর্ম নম্বর (ভর্তি রোল) :</label><input id="checkFormNo" inputmode="numeric"></div>
+<div class="f"><label>পিতা/মাতার মোবাইল নম্বর :</label><input id="checkMobile" inputmode="tel"></div></div>
+<button class="btn" type="button" id="checkBtn" style="background:#2e7d32">প্রবেশপত্র দেখুন</button>
+<div class="msg" id="checkMsg"></div>
+</details>
 <form id="form" novalidate>
 <div class="row"><span class="num">১.</span>
 <div class="f"><label>ছাত্র/ছাত্রীর নাম (বাংলায়) :</label><input name="studentNameBn" required></div>
@@ -136,6 +144,16 @@ ol{line-height:1.75}
 <li>পিতা ও মাতার পাসপোর্ট সাইজের ছবি - ১ কপি করে</li>
 </ol>
 
+<div class="uploads" style="background:#fff8e1;border-color:#e0a800">
+<h3>পেমেন্ট (ভর্তি ফরম ফি ২০০ টাকা)</h3>
+<p style="text-align:center;font-size:17px">বিকাশ / নগদ (Send Money): <b style="font-size:21px">01635590052</b><br>
+টাকা পাঠানোর পর নিচে তথ্য দিন। পেমেন্ট যাচাই ও অনুমোদনের পর প্রবেশপত্র পাওয়া যাবে।</p>
+<div class="row">
+<div class="f"><label>মাধ্যম :</label><select name="paymentMethod" required><option value="">— বেছে নিন —</option><option>বিকাশ</option><option>নগদ</option></select></div>
+<div class="f"><label>যে নম্বর থেকে পাঠিয়েছেন :</label><input name="paymentFrom" inputmode="tel" required></div></div>
+<div class="row"><div class="f"><label>TrxID (লেনদেন নম্বর) :</label><input name="trxId" required style="text-transform:uppercase"></div></div>
+</div>
+
 <div class="uploads noprint">
 <h3>ছবি ও কাগজপত্র আপলোড করুন</h3>
 <div class="up"><label>ছাত্র/ছাত্রীর পাসপোর্ট সাইজের রঙিন ছবি *</label><input type="file" data-save="ছাত্র-ছাত্রীর ছবি" accept="image/*" required></div>
@@ -153,6 +171,14 @@ ol{line-height:1.75}
 <button class="btn print noprint" type="button" onclick="window.print()">প্রিন্ট করুন</button>
 </form>
 
+<details class="uploads noprint" style="background:#f3eefc">
+<summary style="cursor:pointer;font-weight:700;text-align:center">অফিসের জন্য: পেমেন্ট যাচাই ও অনুমোদন</summary>
+<div class="row" style="margin-top:12px">
+<div class="f"><label>গোপন কোড :</label><input id="adminKey" type="password"></div></div>
+<button class="btn" type="button" id="adminLoad" style="background:#5e35b1">যাচাই বাকি তালিকা দেখুন</button>
+<div class="msg" id="adminMsg"></div>
+<div id="adminList"></div>
+</details>
 <div class="admit">
 <div class="head">
 <img src="https://npsc.edu.bd/assets/images/logo/1734808656logoa.png" alt="স্কুলের লোগো">
@@ -160,13 +186,13 @@ ol{line-height:1.75}
 <h1 style="font-size:24px">নাজিম খান পাবলিক স্কুল এন্ড কলেজ</h1>
 <div class="sub">নাজিমখান, রাজারহাট, কুড়িগ্রাম</div>
 </div>
-<div class="photo">ছবি</div>
+<div class="photo" id="admitPhoto">ছবি</div>
 </div>
 <div class="ribbon">প্রবেশ পত্র — শিক্ষাবর্ষঃ ২০২৭ খ্রিঃ</div>
 <div class="row"><div class="f"><label>প্রার্থীর নাম :</label><input id="admitName" readonly></div></div>
 <div class="row">
 <div class="f"><label>শ্রেণি :</label><input id="admitClass" readonly></div>
-<div class="f"><label>রোল নং :</label><input readonly placeholder="(অফিস পূরণ করবে)"></div>
+<div class="f"><label>ভর্তি রোল (ফর্ম নম্বর) :</label><input id="admitRoll" readonly placeholder="(জমা দিলে পাবেন)"></div>
 <div class="f"><label>সেশন :</label><input value="২০২৭" readonly></div></div>
 <div class="sign"><div></div><div><div class="line">প্রধান শিক্ষক</div></div></div>
 <h3>নির্দেশনাবলী:-</h3>
@@ -188,7 +214,7 @@ form.studentNameBn.addEventListener('input',function(){document.getElementById('
 form.desiredClass.addEventListener('change',function(){document.getElementById('admitClass').value=this.value});
 var studentPhoto=document.querySelector('[data-save="ছাত্র-ছাত্রীর ছবি"]');
 studentPhoto.addEventListener('change',function(){
-  if(this.files[0]){var r=new FileReader();r.onload=function(e){document.getElementById('photoBox').innerHTML='<img src="'+e.target.result+'">'};r.readAsDataURL(this.files[0]);}
+  if(this.files[0]){var r=new FileReader();r.onload=function(e){var img='<img src="'+e.target.result+'">';document.getElementById('photoBox').innerHTML=img;document.getElementById('admitPhoto').innerHTML=img;};r.readAsDataURL(this.files[0]);}
 });
 function show(cls,html){msg.className='msg '+cls;msg.innerHTML=html;msg.scrollIntoView({behavior:'smooth',block:'center'});}
 function readFile(file,saveName){
@@ -224,13 +250,66 @@ form.addEventListener('submit',function(ev){
     return fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fields:fields,files:files})});
   }).then(function(res){return res.json();}).then(function(data){
     if(data.ok){
-      show('ok','<b>ধন্যবাদ! আপনার আবেদন সফলভাবে জমা হয়েছে।</b><br>ভর্তি পরীক্ষা: ২৫/১২/২০২৬ খ্রিঃ, শুক্রবার, সকাল ১০টা। পরীক্ষার্থীকে ১৫ মিনিট আগে হলে উপস্থিত থাকতে হবে। প্রবেশ পত্রের জন্য বিদ্যালয় অফিসে যোগাযোগ করুন।');
+      var bn=String(data.formNo||'').replace(/\d/g,function(d){return '০১২৩৪৫৬৭৮৯'[d];});
+      document.getElementById('admitRoll').value=bn;
+      show('ok','<b>ধন্যবাদ! আপনার আবেদন সফলভাবে জমা হয়েছে।</b><br><span style="font-size:22px">আপনার ফর্ম নম্বর (ভর্তি রোল): <b>'+bn+'</b></span><br>এই নম্বরটি লিখে রাখুন, ভর্তি পরীক্ষায় এটাই আপনার রোল নম্বর। পেমেন্ট যাচাই ও অনুমোদনের পর এই পেজের উপরে \'প্রবেশপত্র দেখুন\' অংশে ফর্ম নম্বর ও মোবাইল নম্বর দিয়ে প্রবেশপত্র দেখতে ও প্রিন্ট করতে পারবেন।<br>ভর্তি পরীক্ষা: ২৫/১২/২০২৬ খ্রিঃ, শুক্রবার, সকাল ১০টা। পরীক্ষার্থীকে ১৫ মিনিট আগে হলে উপস্থিত থাকতে হবে।');
       btn.textContent='আবেদন জমা হয়েছে ✓';
     }else{throw new Error(data.error||'জমা হয়নি');}
   }).catch(function(err){
     show('err','দুঃখিত, আবেদন জমা হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন। ('+err.message+')');
     btn.disabled=false;btn.textContent='আবার জমা দিন';
   });
+});
+
+document.getElementById('checkBtn').addEventListener('click',function(){
+  var cm=document.getElementById('checkMsg');
+  var fn=document.getElementById('checkFormNo').value.trim();
+  var mb=document.getElementById('checkMobile').value.trim();
+  if(!fn||!mb){cm.className='msg err';cm.textContent='ফর্ম নম্বর ও মোবাইল নম্বর দুটোই দিন।';return;}
+  cm.className='msg ok';cm.textContent='খোঁজা হচ্ছে…';
+  fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'admit',formNo:fn,mobile:mb})})
+  .then(function(r){return r.json();}).then(function(d){
+    if(!d.ok){cm.className='msg err';cm.textContent=d.error||'তথ্য মেলেনি। ফর্ম নম্বর ও মোবাইল নম্বর আবার দেখুন।';return;}
+    if(!d.approved){cm.className='msg err';cm.innerHTML='আপনার পেমেন্ট এখনো যাচাই/অনুমোদন হয়নি। অনুমোদনের পর এখানেই প্রবেশপত্র পাবেন।';return;}
+    var bn=String(d.formNo).replace(/\d/g,function(x){return '০১২৩৪৫৬৭৮৯'[x];});
+    document.getElementById('admitName').value=d.studentNameBn||'';
+    document.getElementById('admitClass').value=d.desiredClass||'';
+    document.getElementById('admitRoll').value=bn;
+    if(d.photo){document.getElementById('admitPhoto').innerHTML='<img src="data:'+d.photoType+';base64,'+d.photo+'">';}
+    cm.className='msg ok';cm.innerHTML='<b>পেমেন্ট অনুমোদিত হয়েছে।</b> নিচে আপনার প্রবেশপত্র তৈরি — প্রিন্ট বাটনে ছাপিয়ে নিন।';
+    document.querySelector('.admit').scrollIntoView({behavior:'smooth'});
+  }).catch(function(e){cm.className='msg err';cm.textContent='দুঃখিত, খোঁজা যায়নি। আবার চেষ্টা করুন।';});
+});
+
+function bnNum(n){return String(n).replace(/\d/g,function(x){return '০১২৩৪৫৬৭৮৯'[x];});}
+document.getElementById('adminLoad').addEventListener('click',function(){
+  var key=document.getElementById('adminKey').value;
+  var am=document.getElementById('adminMsg'),list=document.getElementById('adminList');
+  am.className='msg ok';am.textContent='তালিকা আনা হচ্ছে…';list.innerHTML='';
+  fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'adminList',key:key})})
+  .then(function(r){return r.json();}).then(function(d){
+    if(!d.ok){am.className='msg err';am.textContent=d.error;return;}
+    am.className='msg ok';
+    am.innerHTML='যাচাই বাকি: <b>'+bnNum(d.pending.length)+'</b>টি, অনুমোদিত: <b>'+bnNum(d.approvedCount)+'</b>টি';
+    d.pending.forEach(function(it){
+      var div=document.createElement('div');
+      div.style.cssText='border:1px solid #bbb;border-radius:8px;padding:10px;margin:8px 0;background:#fff';
+      div.innerHTML='<b>ফর্ম নং '+bnNum(it.formNo)+'</b> — '+it.studentNameBn+' ('+it.desiredClass+')<br>'+
+        it.paymentMethod+' | পাঠিয়েছেন: '+it.paymentFrom+' | TrxID: <b>'+it.trxId+'</b>';
+      var b=document.createElement('button');
+      b.className='btn';b.style.cssText='background:#2e7d32;margin:8px 0 0;padding:10px';
+      b.textContent='পেমেন্ট মিলেছে — অনুমোদন দিন';
+      b.addEventListener('click',function(){
+        b.disabled=true;b.textContent='অনুমোদন হচ্ছে…';
+        fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'adminApprove',key:key,formNo:it.formNo})})
+        .then(function(r){return r.json();}).then(function(res){
+          if(res.ok){div.style.background='#e8f5e9';b.textContent='অনুমোদিত ✓';}
+          else{b.disabled=false;b.textContent='আবার চেষ্টা করুন';alert(res.error);}
+        }).catch(function(){b.disabled=false;b.textContent='আবার চেষ্টা করুন';});
+      });
+      div.appendChild(b);list.appendChild(div);
+    });
+  }).catch(function(){am.className='msg err';am.textContent='তালিকা আনা যায়নি। আবার চেষ্টা করুন।';});
 });
 </script>
 </body>
