@@ -68,6 +68,7 @@ ol{line-height:1.75}
 <div class="photo" id="photoBox">ছাত্র/ছাত্রীর<br>পাসপোর্ট সাইজের<br>রঙিন ছবি</div>
 </div>
 <div class="ribbon">ভর্তির আবেদন ফরম-২০২৭ খ্রিঃ</div>
+<div class="note" id="nextFormNo" style="font-weight:700;color:#1565c0">চলমান ফর্ম নম্বর (ভর্তি রোল): লোড হচ্ছে…</div>
 <div class="note">(ছাত্র/ছাত্রীর তথ্য স্মার্ট জন্ম নিবন্ধন অনুযায়ী এবং পিতা-মাতার তথ্য জাতীয় পরিচয়পত্র অনুযায়ী পূরণ করতে হবে।)</div>
 
 <details class="uploads noprint" style="background:#eef6ee">
@@ -217,6 +218,11 @@ ol{line-height:1.75}
 <script>
 var ENDPOINT='https://script.google.com/macros/s/AKfycbwvDmXcFtLxf-CptvsU4fuTQfZ63FpWtTYR2qjUrReKB6GMxnSG-4ZQWvvppOHbE2xm/exec';
 var form=document.getElementById('form'),msg=document.getElementById('msg'),btn=document.getElementById('submitBtn');
+function toBn(n){return String(n).replace(/[0-9]/g,function(d){return '০১২৩৪৫৬৭৮৯'[d];});}
+fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'nextFormNo'})})
+.then(function(r){return r.json();})
+.then(function(d){if(d.ok){document.getElementById('nextFormNo').textContent='চলমান ফর্ম নম্বর (ভর্তি রোল): '+toBn(d.nextFormNo)+' — জমা দিলেই নম্বরটি নিশ্চিত হবে';}})
+.catch(function(){document.getElementById('nextFormNo').textContent='';});
 form.studentNameBn.addEventListener('input',function(){document.getElementById('admitName').value=this.value});
 form.desiredClass.addEventListener('change',function(){document.getElementById('admitClass').value=this.value});
 var studentPhoto=document.querySelector('[data-save="ছাত্র-ছাত্রীর ছবি"]');
