@@ -295,7 +295,7 @@ document.getElementById('adminLoad').addEventListener('click',function(){
       var div=document.createElement('div');
       div.style.cssText='border:1px solid #bbb;border-radius:8px;padding:10px;margin:8px 0;background:#fff';
       div.innerHTML='<b>ফর্ম নং '+bnNum(it.formNo)+'</b> — '+it.studentNameBn+' ('+it.desiredClass+')<br>'+
-        it.paymentMethod+' | পাঠিয়েছেন: '+it.paymentFrom+' | TrxID: <b>'+it.trxId+'</b>';
+        it.paymentMethod+' | পাঠিয়েছেন: '+(String(it.paymentFrom).length===10?'0':'')+it.paymentFrom+' | TrxID: <b>'+it.trxId+'</b>';
       var b=document.createElement('button');
       b.className='btn';b.style.cssText='background:#2e7d32;margin:8px 0 0;padding:10px';
       b.textContent='পেমেন্ট মিলেছে — অনুমোদন দিন';
