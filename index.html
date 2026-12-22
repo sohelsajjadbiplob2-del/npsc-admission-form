@@ -169,14 +169,14 @@ ol{line-height:1.75}
 
 <div class="uploads noprint">
 <h3>ছবি ও কাগজপত্র আপলোড করুন</h3>
-<div class="up"><label>ছাত্র/ছাত্রীর পাসপোর্ট সাইজের রঙিন ছবি *</label><input type="file" data-save="ছাত্র-ছাত্রীর ছবি" accept="image/*" required></div>
-<div class="up"><label>পিতার পাসপোর্ট সাইজের রঙিন ছবি *</label><input type="file" data-save="পিতার ছবি" accept="image/*" required></div>
-<div class="up"><label>মাতার পাসপোর্ট সাইজের রঙিন ছবি *</label><input type="file" data-save="মাতার ছবি" accept="image/*" required></div>
-<div class="up"><label>পিতার জাতীয় পরিচয়পত্র (NID) — সামনে ও পিছনে *</label><input type="file" data-save="পিতার NID" accept="image/*,.pdf" multiple required></div>
-<div class="up"><label>মাতার জাতীয় পরিচয়পত্র (NID) — সামনে ও পিছনে *</label><input type="file" data-save="মাতার NID" accept="image/*,.pdf" multiple required></div>
-<div class="up"><label>ছাত্র/ছাত্রীর স্মার্ট জন্ম নিবন্ধন সনদ *</label><input type="file" data-save="স্মার্ট জন্ম নিবন্ধন সনদ" accept="image/*,.pdf" required></div>
-<div class="up"><label>পরীক্ষা পাশের সনদ/প্রত্যয়ন পত্র *</label><input type="file" data-save="পরীক্ষা পাশের সনদ-প্রত্যয়ন পত্র" accept="image/*,.pdf" required></div>
-<p class="small">প্রতি ফাইল সর্বোচ্চ ১০ MB, শুধু ছবি বা PDF। জমা দিলে আবেদন ও ফাইল বিদ্যালয়ের Google Drive-এ সংরক্ষিত হবে।</p>
+<div class="up"><label>ছাত্র/ছাত্রীর পাসপোর্ট সাইজের রঙিন ছবি (JPG/PNG) *</label><input type="file" data-save="ছাত্র-ছাত্রীর ছবি" accept="image/jpeg,image/png,.jpg,.jpeg,.png" data-kind="photo" required></div>
+<div class="up"><label>পিতার পাসপোর্ট সাইজের রঙিন ছবি (JPG/PNG) *</label><input type="file" data-save="পিতার ছবি" accept="image/jpeg,image/png,.jpg,.jpeg,.png" data-kind="photo" required></div>
+<div class="up"><label>মাতার পাসপোর্ট সাইজের রঙিন ছবি (JPG/PNG) *</label><input type="file" data-save="মাতার ছবি" accept="image/jpeg,image/png,.jpg,.jpeg,.png" data-kind="photo" required></div>
+<div class="up"><label>পিতার জাতীয় পরিচয়পত্র (NID) — সামনে ও পিছনে (PDF/JPG) *</label><input type="file" data-save="পিতার NID" accept="application/pdf,image/jpeg,.pdf,.jpg,.jpeg" data-kind="doc" multiple required></div>
+<div class="up"><label>মাতার জাতীয় পরিচয়পত্র (NID) — সামনে ও পিছনে (PDF/JPG) *</label><input type="file" data-save="মাতার NID" accept="application/pdf,image/jpeg,.pdf,.jpg,.jpeg" data-kind="doc" multiple required></div>
+<div class="up"><label>ছাত্র/ছাত্রীর স্মার্ট জন্ম নিবন্ধন সনদ (PDF/JPG) *</label><input type="file" data-save="স্মার্ট জন্ম নিবন্ধন সনদ" accept="application/pdf,image/jpeg,.pdf,.jpg,.jpeg" data-kind="doc" required></div>
+<div class="up"><label>পরীক্ষা পাশের সনদ/প্রত্যয়ন পত্র (PDF/JPG) *</label><input type="file" data-save="পরীক্ষা পাশের সনদ-প্রত্যয়ন পত্র" accept="application/pdf,image/jpeg,.pdf,.jpg,.jpeg" data-kind="doc" required></div>
+<p class="small">ছবি শুধু JPG/PNG ফরম্যাটে, অন্যান্য কাগজপত্র PDF/JPG ফরম্যাটে দিন। প্রতি ফাইল সর্বোচ্চ ১০ MB। জমা দিলে আবেদন ও ফাইল বিদ্যালয়ের Google Drive-এ সংরক্ষিত হবে।</p>
 </div>
 
 <div class="msg" id="msg"></div>
@@ -254,13 +254,19 @@ form.addEventListener('submit',function(ev){
     else if(!el.value.trim()){var l=el.closest('.f').querySelector('label');missing.push(l?l.textContent:el.name);}
   });
   if(missing.length){show('err','<b>নিচের ঘরগুলো পূরণ বাকি আছে:</b><br>'+missing.join('<br>'));return;}
-  var jobs=[],tooBig=[];
+  var jobs=[],tooBig=[],badType=[];
   form.querySelectorAll('input[type=file]').forEach(function(el){
     Array.prototype.forEach.call(el.files,function(file,i){
+      var ext=(file.name.split('.').pop()||'').toLowerCase();
+      var okType=el.dataset.kind==='photo'
+        ? (file.type==='image/jpeg'||file.type==='image/png'||ext==='jpg'||ext==='jpeg'||ext==='png')
+        : (file.type==='application/pdf'||file.type==='image/jpeg'||ext==='pdf'||ext==='jpg'||ext==='jpeg');
+      if(!okType){badType.push(el.closest('.up').querySelector('label').textContent+' — '+file.name);return;}
       if(file.size>10*1024*1024){tooBig.push(file.name);return;}
       jobs.push(readFile(file,el.dataset.save+(el.files.length>1?' '+(i+1):'')));
     });
   });
+  if(badType.length){show('err','<b>ফাইলের ফরম্যাট ঠিক নেই:</b><br>'+badType.join('<br>')+'<br>ছবি JPG/PNG এবং কাগজপত্র PDF/JPG ফরম্যাটে দিন।');return;}
   if(tooBig.length){show('err','এই ফাইলগুলো ১০ MB-এর বেশি বড়: '+tooBig.join(', '));return;}
   var fields={};
   new FormData(form).forEach(function(v,k){fields[k]=v;});
