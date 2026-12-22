@@ -176,7 +176,7 @@ ol{line-height:1.75}
 <div class="up"><label>মাতার জাতীয় পরিচয়পত্র (NID) — সামনে ও পিছনে (PDF/JPG) *</label><input type="file" data-save="মাতার NID" accept="application/pdf,image/jpeg,.pdf,.jpg,.jpeg" data-kind="doc" multiple required></div>
 <div class="up"><label>ছাত্র/ছাত্রীর স্মার্ট জন্ম নিবন্ধন সনদ (PDF/JPG) *</label><input type="file" data-save="স্মার্ট জন্ম নিবন্ধন সনদ" accept="application/pdf,image/jpeg,.pdf,.jpg,.jpeg" data-kind="doc" required></div>
 <div class="up"><label>পরীক্ষা পাশের সনদ/প্রত্যয়ন পত্র (PDF/JPG) *</label><input type="file" data-save="পরীক্ষা পাশের সনদ-প্রত্যয়ন পত্র" accept="application/pdf,image/jpeg,.pdf,.jpg,.jpeg" data-kind="doc" required></div>
-<p class="small">ছবি শুধু JPG/PNG ফরম্যাটে, অন্যান্য কাগজপত্র PDF/JPG ফরম্যাটে দিন। প্রতি ফাইল সর্বোচ্চ ১০ MB। জমা দিলে আবেদন ও ফাইল বিদ্যালয়ের Google Drive-এ সংরক্ষিত হবে।</p>
+<p class="small">ছবি শুধু JPG/PNG ফরম্যাটে, অন্যান্য কাগজপত্র PDF/JPG ফরম্যাটে দিন। সব ফাইল মিলিয়ে মোট সর্বোচ্চ ৫ MB। জমা দিলে আবেদন ও ফাইল বিদ্যালয়ের Google Drive-এ সংরক্ষিত হবে।</p>
 </div>
 
 <div class="msg" id="msg"></div>
@@ -254,7 +254,7 @@ form.addEventListener('submit',function(ev){
     else if(!el.value.trim()){var l=el.closest('.f').querySelector('label');missing.push(l?l.textContent:el.name);}
   });
   if(missing.length){show('err','<b>নিচের ঘরগুলো পূরণ বাকি আছে:</b><br>'+missing.join('<br>'));return;}
-  var jobs=[],tooBig=[],badType=[];
+  var jobs=[],tooBig=[],badType=[],totalSize=0;
   form.querySelectorAll('input[type=file]').forEach(function(el){
     Array.prototype.forEach.call(el.files,function(file,i){
       var ext=(file.name.split('.').pop()||'').toLowerCase();
@@ -262,12 +262,12 @@ form.addEventListener('submit',function(ev){
         ? (file.type==='image/jpeg'||file.type==='image/png'||ext==='jpg'||ext==='jpeg'||ext==='png')
         : (file.type==='application/pdf'||file.type==='image/jpeg'||ext==='pdf'||ext==='jpg'||ext==='jpeg');
       if(!okType){badType.push(el.closest('.up').querySelector('label').textContent+' — '+file.name);return;}
-      if(file.size>10*1024*1024){tooBig.push(file.name);return;}
+      totalSize+=file.size;
       jobs.push(readFile(file,el.dataset.save+(el.files.length>1?' '+(i+1):'')));
     });
   });
   if(badType.length){show('err','<b>ফাইলের ফরম্যাট ঠিক নেই:</b><br>'+badType.join('<br>')+'<br>ছবি JPG/PNG এবং কাগজপত্র PDF/JPG ফরম্যাটে দিন।');return;}
-  if(tooBig.length){show('err','এই ফাইলগুলো ১০ MB-এর বেশি বড়: '+tooBig.join(', '));return;}
+  if(totalSize>5*1024*1024){show('err','সব ফাইল মিলিয়ে মোট '+(totalSize/1024/1024).toFixed(1)+' MB হয়েছে — মোট সর্বোচ্চ ৫ MB হতে হবে। ছবিগুলো একটু ছোট (কমপ্রেস) করে আবার দিন।');return;}
   var fields={};
   new FormData(form).forEach(function(v,k){fields[k]=v;});
   btn.disabled=true;btn.textContent='জমা হচ্ছে… অনুগ্রহ করে অপেক্ষা করুন';
