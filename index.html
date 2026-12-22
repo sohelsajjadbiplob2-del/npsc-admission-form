@@ -78,6 +78,12 @@ ol{line-height:1.75}
 <div class="f"><label>পিতা/মাতার মোবাইল নম্বর :</label><input id="checkMobile" inputmode="tel"></div></div>
 <button class="btn" type="button" id="checkBtn" style="background:#2e7d32">প্রবেশপত্র দেখুন</button>
 <div class="msg" id="checkMsg"></div>
+<p class="small" style="text-align:left;margin-top:14px"><b>ফর্ম নম্বর ভুলে গেছেন?</b> ফর্মে দেওয়া পিতা/মাতার মোবাইল নম্বর ও পেমেন্টের TrxID দিয়ে ফর্ম নম্বর জেনে নিন:</p>
+<div class="row">
+<div class="f"><label>পিতা/মাতার মোবাইল নম্বর :</label><input id="recoverMobile" inputmode="tel"></div>
+<div class="f"><label>TrxID :</label><input id="recoverTrx" style="text-transform:uppercase"></div></div>
+<button class="btn" type="button" id="recoverBtn" style="background:#1565c0">ফর্ম নম্বর জানুন</button>
+<div class="msg" id="recoverMsg"></div>
 </details>
 <form id="form" novalidate>
 <div class="row"><span class="num">১.</span>
@@ -295,6 +301,23 @@ document.getElementById('checkBtn').addEventListener('click',function(){
     cm.className='msg ok';cm.innerHTML='<b>পেমেন্ট অনুমোদিত হয়েছে।</b> নিচে আপনার প্রবেশপত্র তৈরি — প্রিন্ট বাটনে ছাপিয়ে নিন।';
     document.querySelector('.admit').scrollIntoView({behavior:'smooth'});
   }).catch(function(e){cm.className='msg err';cm.textContent='দুঃখিত, খোঁজা যায়নি। আবার চেষ্টা করুন।';});
+});
+
+document.getElementById('recoverBtn').addEventListener('click',function(){
+  var rm=document.getElementById('recoverMsg');
+  var mb=document.getElementById('recoverMobile').value.trim();
+  var trx=document.getElementById('recoverTrx').value.trim();
+  if(!mb||!trx){rm.className='msg err';rm.textContent='মোবাইল নম্বর ও TrxID দুটোই দিন।';return;}
+  rm.className='msg ok';rm.textContent='খোঁজা হচ্ছে…';
+  fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'recoverFormNo',mobile:mb,trxId:trx})})
+  .then(function(r){return r.json();}).then(function(d){
+    if(!d.ok){rm.className='msg err';rm.textContent=d.error||'তথ্য মেলেনি।';return;}
+    var bn=String(d.formNo).replace(/\d/g,function(x){return '০১২৩৪৫৬৭৮৯'[x];});
+    document.getElementById('checkFormNo').value=d.formNo;
+    document.getElementById('checkMobile').value=mb;
+    rm.className='msg ok';
+    rm.innerHTML='<b>আপনার ফর্ম নম্বর (ভর্তি রোল): '+bn+'</b><br>'+(d.studentNameBn||'')+(d.desiredClass?' — '+d.desiredClass:'')+'<br>'+(d.approved?'পেমেন্ট অনুমোদিত হয়েছে। উপরে “প্রবেশপত্র দেখুন” বাটনে চাপ দিলেই প্রবেশপত্র আসবে।':'পেমেন্ট এখনো যাচাই/অনুমোদন হয়নি। অনুমোদনের পর এই ফর্ম নম্বর ও মোবাইল নম্বর দিয়ে প্রবেশপত্র পাবেন।');
+  }).catch(function(e){rm.className='msg err';rm.textContent='দুঃখিত, খোঁজা যায়নি। আবার চেষ্টা করুন।';});
 });
 
 function bnNum(n){return String(n).replace(/\d/g,function(x){return '০১২৩৪৫৬৭৮৯'[x];});}
